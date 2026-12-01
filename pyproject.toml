@@ -1,0 +1,18 @@
+[project]
+name = "advent-of-code-2026"
+version = "0.1.0"
+description = "Advent of Code 2026 solutions"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["solutions"]
+python_files = ["test_*.py"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

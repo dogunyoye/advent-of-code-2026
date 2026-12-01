@@ -1,0 +1,20 @@
+# Puzzle inputs are personal and shouldn't be shared (per Advent of Code's request)
+input.txt
+solutions/**/input*.txt
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
