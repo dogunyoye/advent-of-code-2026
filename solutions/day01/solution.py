@@ -19,9 +19,7 @@ def part1(text: str) -> int:
 
 def part2(text: str) -> int:
     ids = parse(text)
-    least_common = [container_id for container_id, _ in Counter(ids).most_common()]
-    least_common.reverse()
-    return math.prod(container_id for container_id in least_common[:3])
+    return math.prod(container_id for container_id, _ in Counter(ids).most_common()[-3:])
 
 
 if __name__ == "__main__":
