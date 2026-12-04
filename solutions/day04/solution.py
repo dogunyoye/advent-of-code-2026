@@ -65,7 +65,7 @@ def part2(text: str):
     barcode = "".join(data)
     for p in range(1, len(barcode) + 1):
         colour_at: list = [None] * p
-        perid_found = True
+        period_found = True
         for i, c in enumerate(barcode):
             if c == "?":
                 continue
@@ -73,9 +73,9 @@ def part2(text: str):
             if colour_at[r] is None:
                 colour_at[r] = c
             elif colour_at[r] != c:
-                perid_found = False
+                period_found = False
                 break
-        if perid_found:
+        if period_found:
             return p
 
     raise ValueError("No valid period found!")
