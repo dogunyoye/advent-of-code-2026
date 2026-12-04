@@ -24,7 +24,7 @@ def __build_forest(data: list[str]) -> dict:
 
 def __find_trees(forest: dict) -> list[tuple]:
     trees = []
-    for k,v in forest.items():
+    for k, v in forest.items():
         if v == '#':
             trees.append(k)
     return sorted(trees, key=lambda x: x[0])
@@ -36,12 +36,12 @@ def squared_distance_2d(p1, p2):
 
 def __find_squares(forest: dict) -> int:
     squares = 0
-    for k,v in forest.items():
+    for k, v in forest.items():
         if v == '#':
             steps = 1
             current_position = k
             while (current_position[0], current_position[1] + steps) in forest:
-                next_position = (k[0], k[1] + steps)
+                next_position: tuple[int, int] = (k[0], k[1] + steps)
                 if forest[next_position] == '#':
                     left_corner = (current_position[0] + steps, current_position[1])
                     right_corner = (next_position[0] + steps, next_position[1])
@@ -83,7 +83,7 @@ def part2(text: str):
             else:
                 distances[distance].append(trees[j])
 
-        for k,v in distances.items():
+        for k, v in distances.items():
             if 2 * k in distances:
                 for a in range(len(v)):
                     for b in range(a + 1, len(v)):
