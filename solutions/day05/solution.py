@@ -16,7 +16,7 @@ def _press_button(button: str, screen_value: int) -> int:
     new_screen_value = 0
 
     if "*" in button:
-        multiplier = int(re.findall( r'\\*(\d+)', button)[0])
+        multiplier = int(re.findall( r'\*(\d+)', button)[0])
         new_screen_value = multiplier * screen_value
     elif "/" in button:
         divisor = int(re.findall(r'/(\d+)', button)[0])
