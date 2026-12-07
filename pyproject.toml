@@ -8,6 +8,13 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["aoc*", "solutions*"]
+
 [tool.pytest.ini_options]
 testpaths = ["solutions"]
 python_files = ["test_*.py"]
