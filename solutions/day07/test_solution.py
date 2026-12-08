@@ -9,8 +9,3 @@ EXAMPLE = (Path(__file__).parent / "example.txt").read_text()
 
 def test_part1_example():
     assert part1(EXAMPLE) == (10185, 13797)
-
-
-@pytest.mark.skip(reason="fill in expected answer from the puzzle text")
-def test_part2_example():
-    assert part2(EXAMPLE) == ...
