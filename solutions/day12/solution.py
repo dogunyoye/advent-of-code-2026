@@ -1,12 +1,11 @@
 """Advent of Code 2026 - Day 12: https://adventofcode.com/2026/day/12"""
 
 import heapq
-import itertools
 import re
 from collections import deque
 from pathlib import Path
 
-from aoc import lines  # noqa: F401
+from aoc import lines
 
 HERE = Path(__file__).parent
 
@@ -40,10 +39,7 @@ def _build_recursive_and_mundane_maps(data: list[str]) -> tuple[dict, dict]:
             recursive_map[room_name] = list(current_map)
             current_map = []
 
-        grid_row = []
-        for c in line:
-            grid_row.append(c)
-        current_map.append(grid_row)
+        current_map.append(list(line))
 
     mundane_map[room_name] = list(current_map)
     return recursive_map, mundane_map

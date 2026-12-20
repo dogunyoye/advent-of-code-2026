@@ -12,13 +12,11 @@ def parse(text: str):
 
 
 def __build_forest(data: list[str]) -> dict:
-    row = 0
     forest = {}
 
-    for line in data:
+    for row, line in enumerate(data):
         for col, c in enumerate(line):
             forest[(row, col)] = c
-        row += 1
     return forest
 
 
@@ -45,9 +43,8 @@ def __find_squares(forest: dict) -> int:
                 if forest[next_position] == '#':
                     left_corner = (current_position[0] + steps, current_position[1])
                     right_corner = (next_position[0] + steps, next_position[1])
-                    if left_corner in forest and right_corner in forest:
-                        if forest[left_corner] == '#'and forest[right_corner] == '#':
-                            squares += 1
+                    if forest.get(left_corner) == '#' and forest.get(right_corner) == '#':
+                        squares += 1
                 steps += 1
     return squares
 

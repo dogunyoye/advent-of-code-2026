@@ -36,7 +36,7 @@ def part2(text: str) -> int:
     data = parse(text)
     max_distance = 0
 
-    for start in set(list(data[0])):
+    for start in set(data[0]):
         distance = 0
         instructions = list(data[0])
         instructions.remove(start)
@@ -58,8 +58,7 @@ def part2(text: str) -> int:
             current_position = to_remove
             instructions.remove(to_remove)
 
-        if distance > max_distance:
-            max_distance = distance
+        max_distance = max(max_distance, distance)
 
     return max_distance
 

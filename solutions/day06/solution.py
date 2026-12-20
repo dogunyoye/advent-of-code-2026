@@ -2,7 +2,7 @@
 from collections import deque
 from pathlib import Path
 
-from aoc import lines  # noqa: F401
+from aoc import lines
 
 HERE = Path(__file__).parent
 KNOWN_COORDINATES = {1: (47, 30), 2: (29, 59), 3: (56, 35)}
@@ -90,7 +90,7 @@ def part1(text: str):
                 if light_id in v:
                     v.remove(light_id)
 
-    return list(grid.keys())[0]
+    return next(iter(grid.keys()))
 
 
 def part2(
@@ -116,7 +116,7 @@ def part2(
             if not v:
                 raise ValueError(f"Light {k} has no possible positions left")
             if len(v) == 1:
-                known_coordinates[k] = list(v)[0]
+                known_coordinates[k] = next(iter(v))
                 new_known_coordinates.append((k, known_coordinates[k]))
 
         if not new_known_coordinates:

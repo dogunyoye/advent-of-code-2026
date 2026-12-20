@@ -2,7 +2,7 @@
 from itertools import product
 from pathlib import Path
 
-from aoc import lines  # noqa: F401
+from aoc import lines
 
 HERE = Path(__file__).parent
 
@@ -33,8 +33,7 @@ def __find_minimum_instructions(barcode: str) -> int:
     if len(char_set) == 2 and '?' in char_set:
         return 1
 
-    if '?' in char_set:
-        char_set.remove('?')
+    char_set.discard('?')
 
     for combo_length in range(len(char_set), len(barcode) + 1):
         combos = product(''.join(map(str, char_set)), repeat=combo_length)

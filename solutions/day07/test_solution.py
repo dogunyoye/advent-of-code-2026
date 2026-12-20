@@ -1,8 +1,6 @@
 from pathlib import Path
 
-import pytest
-
-from solutions.day07.solution import part1, part2
+from solutions.day07.solution import part1
 
 EXAMPLE = (Path(__file__).parent / "example.txt").read_text()
 
