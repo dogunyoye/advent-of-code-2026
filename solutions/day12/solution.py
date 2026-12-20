@@ -1,5 +1,6 @@
 """Advent of Code 2026 - Day 12: https://adventofcode.com/2026/day/12"""
 
+import heapq
 import itertools
 import re
 from collections import deque
@@ -48,12 +49,6 @@ def _build_recursive_and_mundane_maps(data: list[str]) -> tuple[dict, dict]:
     return recursive_map, mundane_map
 
 
-def _print_grid(grid: list[list[str]]):
-    for row_list in grid:
-        print("".join(row_list))
-    print()
-
-
 def _convert(room_map: list[list[str]]) -> dict:
     grid = {}
     for i, row in enumerate(room_map):
@@ -62,42 +57,7 @@ def _convert(room_map: list[list[str]]) -> dict:
     return grid
 
 
-def _build_map(grid: list[list[str]]) -> dict:
-    result = {}
-    for row, row_list in enumerate(grid):
-        for col, c in enumerate(row_list):
-            result[(row, col)] = c
-    return result
-
-
-def _build_grid(recursive_map: list, recursive_or_mundane_map: dict) -> list:
-    mundane_grid = []
-    for row in recursive_map:
-        grid_row = []
-        for c in row:
-            grid_row.append(recursive_or_mundane_map[c])
-        zipped = list(zip(*grid_row))
-        for i, _ in enumerate(list(zip(*grid_row))):
-            mundane_grid.append(list(itertools.chain.from_iterable(zipped[i])))
-
-    # _print_grid(mundane_grid)
-    return mundane_grid
-
-
-def _find_starts_and_ends(room_map: dict) -> tuple[set, set]:
-    starts = set()
-    ends = set()
-    max_col = max(col for _, col in room_map)
-
-    for k, v in room_map.items():
-        if k[1] == 0 and v == '.':
-            starts.add(k)
-        elif k[1] == max_col and v == '.':
-            ends.add(k)
-    return starts, ends
-
-
-def _find_open_border_points(room_map: list[list[str]]) -> dict[str, tuple[int, int]]:
+def _find_doors(room_map: list[list[str]]) -> dict[str, tuple[int, int]]:
     """The room's doors: the open '.' cell on each side of its outer wall, keyed N/E/S/W."""
     last = len(room_map) - 1
     doors = {}
@@ -153,54 +113,89 @@ def _build_door_distance_map(
     return distance_map
 
 
-def _bfs(grid: dict, starts: set, ends: set) -> int:
-    queue = list(starts)
-    visited = set(starts)
-    steps = 0
+Node = tuple[int, int, str]                     # (tile row, tile col, door)
+Tables = dict[str, dict[str, dict[str, int]]]   # room -> door -> other door -> distance
 
-    while queue:
-        next_queue = []
-        for node in queue:
-            if node in ends:
-                return steps
-            row, col = node
-            neighbors = [(row - 1, col), (row + 1, col), (row, col - 1), (row, col + 1)]
-            for neighbor in neighbors:
-                if neighbor in grid and grid[neighbor] == '.' and neighbor not in visited:
-                    visited.add(neighbor)
-                    next_queue.append(neighbor)
-        queue = next_queue
-        steps += 1
-
-    return -1
+# stepping out through a door lands on the facing door of the neighbouring tile
+STEP_THROUGH = {"N": (-1, 0, "S"), "S": (1, 0, "N"), "E": (0, 1, "W"), "W": (0, -1, "E")}
 
 
-def _recursive_expand(room_map: list, recursive_map: dict, expansions: int) -> list:
-    if expansions == 0:
-        return room_map
+def _dijkstra(letter_grid: list[list[str]], tables: Tables, start: Node) -> dict[Node, int]:
+    """Shortest distance from `start` to every reachable door of every tile in `letter_grid`.
 
-    expanded_grid = _build_grid(room_map, recursive_map)
-    return _recursive_expand(expanded_grid, recursive_map, expansions - 1)
+    Each tile is a room whose door-to-door distances come from `tables`;
+    stepping from one tile's door into the neighbouring tile costs 1.
+    """
+    size = len(letter_grid)
+    dist = {start: 0}
+    heap = [(0, start)]
+
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist[node]:      # a cheaper copy of this node was already handled
+            continue
+        row, col, door = node
+
+        # across the tile, to one of its other doors
+        edges = [
+            ((row, col, other), cost)
+            for other, cost in tables[letter_grid[row][col]].get(door, {}).items()
+        ]
+        # out through this door into the neighbouring tile
+        dr, dc, facing = STEP_THROUGH[door]
+        if 0 <= row + dr < size and 0 <= col + dc < size:
+            edges.append(((row + dr, col + dc, facing), 1))
+
+        for neighbor, cost in edges:
+            if d + cost < dist.get(neighbor, float("inf")):
+                dist[neighbor] = d + cost
+                heapq.heappush(heap, (d + cost, neighbor))
+
+    return dist
+
+
+def _level_up(recursive_map: dict[str, list[list[str]]], tables: Tables) -> Tables:
+    """Every room's door table one level up, built from its grid of level-below tiles."""
+    new_tables = {}
+    for room_name, letter_grid in recursive_map.items():
+        last = len(letter_grid) - 1
+        mid = len(letter_grid) // 2
+        # the room's own doors are the outward-facing doors of its edge-middle tiles
+        outer = {
+            "N": (0, mid, "N"),
+            "S": (last, mid, "S"),
+            "W": (mid, 0, "W"),
+            "E": (mid, last, "E"),
+        }
+
+        room_table = {}
+        for door, start in outer.items():
+            dist = _dijkstra(letter_grid, tables, start)
+            room_table[door] = {
+                other: dist[node]
+                for other, node in outer.items()
+                if other != door and node in dist
+            }
+        new_tables[room_name] = room_table
+
+    return new_tables
 
 
 def part1(text: str):
     data = parse(text)
     recursive_map, mundane_map = _build_recursive_and_mundane_maps(data)
-    grid = _build_grid(recursive_map['T'], mundane_map)
-    # grid_dict = _convert(grid)
-    # starts, ends = _find_starts_and_ends(grid_dict)
-    expanded_grid = _recursive_expand(recursive_map['T'], recursive_map, 8)
-    expanded_grid_dict = _build_map(expanded_grid)
-    starts, ends = _find_starts_and_ends(expanded_grid_dict)
-    return _bfs(expanded_grid_dict, starts, ends)
+    distance_map = {}
 
+    for room_name, room_map in mundane_map.items():
+        door_map = _find_doors(room_map)
+        distance_map[room_name] = _build_door_distance_map(door_map, room_map)
 
-def part2(text: str):
-    data = parse(text)
-    return None
+    for _ in range(9):
+        distance_map = _level_up(recursive_map, distance_map)
+
+    return distance_map["T"]["W"]["E"]
 
 
 if __name__ == "__main__":
     puzzle = (HERE / "input.txt").read_text()
     print("Part 1:", part1(puzzle))
-    print("Part 2:", part2(puzzle))
