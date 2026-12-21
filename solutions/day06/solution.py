@@ -110,6 +110,9 @@ def part2(
             k: candidates_map[k] & cm[k] for k in candidates_map
         }
 
+    if candidates_map is None:
+        raise ValueError("At least one known coordinate is required")
+
     while len(known_coordinates) != len(grid):
         new_known_coordinates = []
         for k, v in candidates_map.items():

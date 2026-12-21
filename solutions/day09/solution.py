@@ -73,12 +73,8 @@ def _walk_loop(mainboard, start: tuple[int, int], visited: set[tuple[int, int]])
 
         visited.add(current)
         # of current's two openings, pick the one that doesn't lead to `previous`
-        next_cell = None
-        for dr, dc in directions[trace]:
-            nr, nc = current[0] + dr, current[1] + dc
-            if (nr, nc) != previous:
-                next_cell = (nr, nc)
-                break
+        a, b = ((current[0] + dr, current[1] + dc) for dr, dc in directions[trace])
+        next_cell = b if a == previous else a
         # move: previous, current = current, next_cell
         previous, current = current, next_cell
         steps += 1
@@ -371,8 +367,10 @@ def part2(text: str):
         if v in TRACE_COST or v == '.':
             total_cells += 1
 
-    mainboard = _solve(mainboard, total_cells)
-    for k, v in mainboard.items():
+    solved = _solve(mainboard, total_cells)
+    if solved is None:
+        raise ValueError("No valid arrangement of traces exists for this board")
+    for k, v in solved.items():
         if v in TRACE_COST:
             microseconds += TRACE_COST[v] * _calculate_position_factor(k)
 
