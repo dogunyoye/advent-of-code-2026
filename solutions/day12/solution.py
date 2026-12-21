@@ -14,12 +14,21 @@ def parse(text: str):
     return lines(text)
 
 
+ROOM_RE = re.compile(r'Room\s+"([^"]*)"')
+
+
+def _room_name(line: str) -> str:
+    match = ROOM_RE.search(line)
+    if match is None:
+        raise ValueError(f"No room name in line: {line!r}")
+    return match.group(1)
+
+
 def _build_recursive_and_mundane_maps(data: list[str]) -> tuple[dict, dict]:
     recursive_map = {}
     mundane_map = {}
 
-    match = re.search(r'Room\s+"([^"]*)"', data[0])
-    room_name = match.group(1)
+    room_name = _room_name(data[0])
     current_map = []
 
     for i in range(1, len(data)):
@@ -30,8 +39,7 @@ def _build_recursive_and_mundane_maps(data: list[str]) -> tuple[dict, dict]:
 
         if "Room" in line:
             mundane_map[room_name] = list(current_map)
-            match = re.search(r'Room\s+"([^"]*)"', line)
-            room_name = match.group(1)
+            room_name = _room_name(line)
             current_map = []
             continue
 
